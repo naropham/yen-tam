@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yên Tâm: thu chi cho du học sinh Nhật</title>
+<meta name="description" content="Sổ thu chi, đổi yên và đồng, tìm nơi mua sắm ở Tokyo cho du học sinh Việt Nam.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16211f" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yên Tâm">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Tới nội dung</a>
+<p id="offline" hidden>Đang ngoại tuyến. Sổ thu chi vẫn hoạt động bình thường.</p>
+<nav class="nav" aria-label="Chính">
+  <span class="brand"><img src="icons/icon-192.png" alt="" width="32" height="32">Yên Tâm</span>
+  <a href="#/home" data-tab="home"><i data-ic="home"></i>Trang đầu</a>
+  <a href="#/ledger" data-tab="ledger"><i data-ic="book"></i>Sổ</a>
+  <button class="fab" data-act="add" aria-label="Ghi thu chi"><i data-ic="plus"></i><span>Ghi thu chi</span></button>
+  <a href="#/shop" data-tab="shop"><i data-ic="map"></i>Mua ở đâu</a>
+  <a href="#/tools" data-tab="tools"><i data-ic="grid"></i>Tiện ích</a>
+</nav>
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" hidden></div>
+<noscript>App cần JavaScript để chạy.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

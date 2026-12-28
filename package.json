@@ -1,0 +1,1 @@
+{ "name": "yen-tam", "private": true, "type": "module", "scripts": { "start": "node tools/serve.mjs", "test": "node --test", "shops": "node tools/build-shops.mjs" } }
