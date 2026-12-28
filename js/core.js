@@ -170,6 +170,17 @@ export function toCSV(tx, cats, pays) {
 }
 const DAY = /^\d{4}-\d\d-\d\d$/;
 /** Kiểm tra và làm sạch file sao lưu. Ném lỗi nếu không phải file của app. */
+/** Nhắc sao lưu khi đã có từ 10 khoản và 30 ngày chưa xuất file */
+export function needsBackup(tx, last, today) {
+  if (tx.length < 10) return false;
+  const from = last || tx.reduce((m, t) => t.date < m ? t.date : m, today);
+  return dayDiff(from, today) >= 30;
+}
+/** Mức dùng app để người dùng tự gửi kèm góp ý. Bỏ qua khoản tự ghi. */
+export function usage(tx, today) {
+  const own = tx.filter(t => !t.rec), d = own.filter(t => { const n = dayDiff(t.date, today); return n >= 0 && n < 28; });
+  return { count: own.length, days: new Set(d.map(t => t.date)).size };
+}
 export function cleanBackup(o, base) {
   if (!o || o.app !== 'yen-tam' || !Array.isArray(o.data?.tx)) throw new Error('File này không phải bản sao lưu của app.');
   const d = o.data, S = (v, n = 200) => String(v ?? '').slice(0, n), N = v => Number.isFinite(+v) ? Math.max(0, +v) : 0;

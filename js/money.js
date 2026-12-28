@@ -1,7 +1,9 @@
 import * as c from './core.js';
 import { CATS, INCATS, PAYS } from './data.js';
 import { S, R, save, today, allCats, rate } from './store.js';
-import { $, $$, icon, ring, toast, sheet, form, money, empty } from './ui.js';
+import { $, $$, icon, ring, toast, sheet, form, money, empty, art, cat } from './ui.js';
+import { starter } from './about.js';
+import { scene, train, daypart, HELLO } from './art.js';
 const refresh = () => dispatchEvent(new Event('refresh'));
 export const dayLabel = d => { const n = c.dayDiff(d, today()); const w = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][c.parseDay(d).getDay()]; return (n === 0 ? 'Hôm nay' : n === 1 ? 'Hôm qua' : w) + ', ' + dm(d); };
 export const dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`, dmy = d => `${dm(d)}/${d.slice(0, 4)}`;
@@ -20,25 +22,28 @@ export function home() {
   const rem = S.reminders.map(r => ({ ...r, n: c.dayDiff(t, r.date) })).filter(r => r.n <= 30).sort((a, z) => a.n - z.n);
   const recent = [...S.tx].filter(x => x.date <= t).sort((a, z) => z.date.localeCompare(a.date) || z.id.localeCompare(a.id)).slice(0, 5);
   const state = !b ? '' : s.remaining < 0 ? ['bad', `Đã vượt ngân sách tháng ${c.yen(-s.remaining)}.`] : s.left < 0 ? ['warn', `Hôm nay tiêu quá ${c.yen(-s.left)}. Các ngày sau sẽ giảm một chút.`] : used > pos + 12 ? ['warn', 'Đang tiêu nhanh hơn nhịp của tháng.'] : ['ok', 'Đang đúng nhịp của tháng.'];
-  return `<section class="sign" aria-label="Ngân sách tháng">
+  const hi = HELLO[daypart(new Date().getHours())], mood = !b ? 'ok' : { ok: 'joy', warn: 'warn', bad: 'bad' }[state[0]];
+  return `<section class="sign" aria-label="Ngân sách tháng"><div class="scene">${scene()}<div class="bubble"><p class="hello"><span lang="ja">${hi[0]}</span> ${hi[1]}</p>
     ${b ? `<p class="sign-label">Hôm nay còn tiêu được</p><p class="hero">${c.yen(Math.max(0, s.left))}</p><p class="hero-sub">≈ ${c.vnd(Math.max(0, s.left) * rate())}</p>`
-      : `<p class="sign-label">Tháng này đã chi</p><p class="hero">${c.yen(tot.out)}</p><p class="hero-sub">≈ ${c.vnd(tot.out * rate())}</p>`}
-    <div class="line" role="img" aria-label="Ngày ${d} trên ${days} của tháng"><i style="left:${pos}%"></i></div>
+      : `<p class="sign-label">Tháng này đã chi</p><p class="hero">${c.yen(tot.out)}</p><p class="hero-sub">≈ ${c.vnd(tot.out * rate())}</p>`}</div>${cat(mood)}</div>
+    <div class="sign-body"><div class="track" role="img" aria-label="Ngày ${d} trên ${days} của tháng"><i style="left:${pos}%">${train}</i></div>
     <div class="line-ends"><span>1/${+ym.slice(5)}</span><span>${days}/${+ym.slice(5)}</span></div>
     ${b ? `<div class="spent" role="img" aria-label="Đã dùng ${Math.round(tot.out / b * 100)}% ngân sách"><i style="width:${used}%"></i></div>
       <div class="sign-foot"><span>Đã chi ${c.yen(tot.out)} / ${c.yen(b)}</span><button class="link" data-act="budget">Sửa ngân sách</button></div>
       <p class="state ${state[0]}">${state[1]}${s.reserved ? ` Đã giữ riêng ${c.yen(s.reserved)} cho khoản cố định sắp tới.` : ''}</p>`
       : `<div class="sign-foot"><span>Đặt ngân sách để biết mỗi ngày được tiêu bao nhiêu.</span><button class="btn primary sm" data-act="budget">Đặt ngân sách</button></div>`}
-  </section>
-  ${rem.length ? `<section class="notes">${rem.map(r => `<a href="#/reminders" class="${r.n <= 7 ? 'soon' : ''}">${icon('bell')}<span><b>${c.esc(r.name)}</b> ${r.n < 0 ? `quá hạn ${-r.n} ngày` : r.n === 0 ? 'hết hạn hôm nay' : `còn ${r.n} ngày`}</span></a>`).join('')}</section>` : ''}
+  </div></section>
+  ${starter()}
+  ${c.needsBackup(S.tx, S.settings.lastBackup, t) ? `<section class="notes"><a href="#/settings">${art('box')}<span><b>Nên sao lưu sổ.</b> ${S.settings.lastBackup ? `Lần gần nhất: ${dmy(S.settings.lastBackup)}.` : 'Bạn chưa sao lưu lần nào.'} Mất máy là mất dữ liệu.</span></a></section>` : ''}
+  ${rem.length ? `<section class="notes">${rem.map(r => `<a href="#/reminders" class="${r.n <= 7 ? 'soon' : ''}">${art('bell')}<span><b>${c.esc(r.name)}</b> ${r.n < 0 ? `quá hạn ${-r.n} ngày` : r.n === 0 ? 'hết hạn hôm nay' : `còn ${r.n} ngày`}</span></a>`).join('')}</section>` : ''}
   <div class="cols"><section class="card">${converter()}</section>
-  <section class="card"><div class="head"><h2>Tháng ${+ym.slice(5)}</h2><a class="link" href="#/ledger">Xem báo cáo</a></div>
+  <section class="card"><div class="head"><h2 class="h-art">${art('calendar')}Tháng ${+ym.slice(5)}</h2><a class="link" href="#/ledger">Xem báo cáo</a></div>
     <dl class="sum"><div><dt>Thu</dt><dd>${both(tot.in, 'pos')}</dd></div><div><dt>Chi</dt><dd>${both(tot.out)}</dd></div><div><dt>Còn lại</dt><dd>${both(tot.in - tot.out)}</dd></div></dl></section></div>
-  <section class="card flush"><div class="head"><h2>Vừa ghi</h2>${S.tx.length ? '<a class="link" href="#/ledger">Tất cả</a>' : ''}</div>${recent.length ? recent.map(txRow).join('') : empty('Chưa có khoản nào. Ghi món đầu tiên bạn mua hôm nay.', `<button class="btn primary" data-act="add">Ghi khoản chi</button>`)}</section>`;
+  <section class="card flush"><div class="head"><h2 class="h-art">${art('book')}Vừa ghi</h2>${S.tx.length ? '<a class="link" href="#/ledger">Tất cả</a>' : ''}</div>${recent.length ? recent.map(txRow).join('') : empty('Chưa có khoản nào. Ghi món đầu tiên bạn mua hôm nay.', `<button class="btn primary" data-act="add">Ghi khoản chi</button>`)}</section>`;
 }
 
 const stamp = () => S.settings.manualRate ? 'Tỷ giá bạn tự đặt' : R.got ? `Tỷ giá ngày ${dmy(R.at)}${Date.now() - R.got > 2 * 864e5 ? ', chưa cập nhật được' : ''}` : 'Tỷ giá mẫu 28/12/2026, cần mạng để cập nhật';
-export const converter = () => `<div class="head"><h2>Đổi yên và đồng</h2><button class="icon-btn" data-act="rate" aria-label="Cập nhật tỷ giá">${icon('refresh')}</button></div>
+export const converter = () => `<div class="head"><h2 class="h-art">${art('coins')}Đổi yên và đồng</h2><button class="icon-btn" data-act="rate" aria-label="Cập nhật tỷ giá">${icon('refresh')}</button></div>
   <div class="conv"><label><span>Yên Nhật</span><input id="cj" inputmode="numeric" data-money value="1,000" aria-label="Số yên" maxlength="18"><em>¥</em></label><label><span>Đồng Việt Nam</span><input id="cv" inputmode="numeric" data-money="vnd" value="${c.num(1000 * rate())}" aria-label="Số đồng" maxlength="18"><em>₫</em></label></div>
   <div class="chips">${[500, 1000, 5000, 10000, 100000].map(n => `<button class="chip" data-yen="${n}">${c.yen(n)}</button>`).join('')}</div>
   <p class="muted small">¥1 = ${rateText(rate())} ₫. ${stamp()}. <a class="link" href="#/rate">Biểu đồ và tuỳ chỉnh</a></p>`;
@@ -60,7 +65,7 @@ export function ledger() {
   <section class="card"><dl class="sum"><div><dt>Thu</dt><dd>${both(tot.in, 'pos')}</dd></div><div><dt>Chi</dt><dd>${both(tot.out)}</dd></div><div><dt>Còn lại</dt><dd>${both(tot.in - tot.out)}</dd></div></dl>
   ${prev.out && tot.out && ym < now ? `<p class="muted small">Chi ${diff > 0 ? 'nhiều hơn' : 'ít hơn'} tháng trước ${c.yen(Math.abs(diff))}.</p>` : ''}</section>
   ${tx.length ? `<div class="cols"><section class="card"><div class="head"><h2>Chi theo danh mục</h2><button class="link" data-act="budget">Hạn mức</button></div>
-    ${rows.map(([k, v]) => { const lim = S.budget.cats[k]; return `<button class="bar-row" data-cat="${k}" aria-pressed="${filter === k}">${ring(k)}<span class="bar-main"><span class="bar-top"><b>${allCats[k]?.n || 'Khác'}</b><span>${c.yen(v)}</span></span><span class="bar"><i style="width:${Math.max(1, v / max * 100)}%"></i></span><small class="${lim && v > lim ? 'neg' : ''}">${Math.round(v / tot.out * 100)}% · ${c.vndShort(v * rate())}${lim ? ` · ${v > lim ? `vượt hạn mức ${c.yen(v - lim)}` : `còn ${c.yen(lim - v)} trong hạn mức`}` : ''}</small></span></button>`; }).join('') || '<p class="muted">Chưa có khoản chi.</p>'}
+    ${rows.map(([k, v]) => { const lim = S.budget.cats[k]; return `<button class="bar-row" data-cat="${k}" aria-pressed="${filter === k}">${ring(k)}<span class="bar-main"><span class="bar-top"><b>${allCats[k]?.n || 'Khác'}<i lang="ja" aria-hidden="true">${allCats[k]?.k || ''}</i></b><span>${c.yen(v)}</span></span><span class="bar"><i style="width:${Math.max(1, v / max * 100)}%"></i></span><small class="${lim && v > lim ? 'neg' : ''}">${Math.round(v / tot.out * 100)}% · ${c.vndShort(v * rate())}${lim ? ` · ${v > lim ? `vượt hạn mức ${c.yen(v - lim)}` : `còn ${c.yen(lim - v)} trong hạn mức`}` : ''}</small></span></button>`; }).join('') || '<p class="muted">Chưa có khoản chi.</p>'}
     ${tot.out ? `<p class="split"><span class="dot need"></span>Thiết yếu ${Math.round(need / tot.out * 100)}% <span class="dot want"></span>Linh hoạt ${100 - Math.round(need / tot.out * 100)}%</p>` : ''}</section>
     <section class="card">${trend(ym)}</section></div>` : ''}
   <section class="card flush"><div class="head"><h2>${filter ? allCats[filter].n : 'Các khoản'}</h2>${filter ? '<button class="link" data-act="nofilter">Bỏ lọc</button>' : S.tx.length ? '<button class="link" data-act="csv">Xuất CSV</button>' : ''}</div>

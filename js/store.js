@@ -1,7 +1,7 @@
 import { ymd, uid, dueDates, cleanBackup } from './core.js';
 import { CATS, INCATS } from './data.js';
 const KEY = 'yen-tam:v1', RKEY = 'yen-tam:rate';
-const BASE = { tx: [], budget: { total: 0, cats: {} }, recurring: [], shifts: [], vacations: [], goals: [], list: [], reminders: [], settings: { theme: 'auto', manualRate: 0, lastPay: 'cash', lastBackup: '' } };
+const BASE = { tx: [], budget: { total: 0, cats: {} }, recurring: [], shifts: [], vacations: [], goals: [], list: [], reminders: [], settings: { theme: 'auto', manualRate: 0, lastPay: 'cash', lastBackup: '', guideOff: false } };
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const load = () => { const s = read(KEY, {}); return { ...structuredClone(BASE), ...s, settings: { ...BASE.settings, ...s.settings }, budget: { ...structuredClone(BASE.budget), ...s.budget } }; };
 export const S = load();
@@ -20,7 +20,7 @@ export function postRecurring() {
 }
 export const exportBackup = () => JSON.stringify({ app: 'yen-tam', version: 1, date: today(), data: { ...S, settings: undefined } }, null, 1);
 export function importBackup(text) { let o; try { o = JSON.parse(text); } catch { throw new Error('Không đọc được file. Hãy chọn đúng file .json đã xuất từ app.'); } const d = cleanBackup(o, BASE); d.settings = S.settings; Object.assign(S, d); return save(); }
-export function wipe() { Object.assign(S, structuredClone(BASE)); save(); }
+export function wipe() { Object.assign(S, structuredClone(BASE)); try { localStorage.removeItem('yen-tam:loc'); } catch {} save(); }
 
 // ---- Tỷ giá ----
 export const R = read(RKEY, null) || { v: 160.06, at: '2026-12-28', got: 0, src: 'tỷ giá mẫu', hist: {} };

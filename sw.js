@@ -1,6 +1,6 @@
 // Đổi số phiên bản mỗi khi sửa bất kỳ file nào của app, để điện thoại nhận bản mới.
-const V = 'yen-tam-1', TILES = 'yen-tam-tiles', MAX = 500;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', ...['app', 'core', 'data', 'money', 'shop', 'shops', 'store', 'tools', 'ui'].map(f => `js/${f}.js`), 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', ...['180', '192', '512'].map(s => `icons/icon-${s}.png`), ...[400, 600, 700].flatMap(w => ['latin', 'latin-ext', 'vietnamese'].map(s => `fonts/be-vietnam-pro-${s}-${w}-normal.woff2`))];
+const V = 'yen-tam-3', TILES = 'yen-tam-tiles', MAX = 500;
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', ...['about', 'app', 'art', 'core', 'data', 'money', 'shop', 'shops', 'store', 'tools', 'ui'].map(f => `js/${f}.js`), 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', ...['180', '192', '512'].map(s => `icons/icon-${s}.png`), ...['potta-one', 'mplus-rounded-500', 'mplus-rounded-800'].map(f => `fonts/${f}.woff2`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('yen-tam-') && n !== V && n !== TILES).map(n => caches.delete(n)))).then(() => clients.claim())));
 self.addEventListener('message', e => { if (e.data === 'skip') skipWaiting(); });

@@ -1,5 +1,7 @@
 import { esc, parseNum } from './core.js';
 import { allCats } from './store.js';
+import { art, cat } from './art.js';
+export { art, cat };
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const P = {
   home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6', plus: 'M12 5v14M5 12h14',
@@ -11,9 +13,9 @@ const P = {
   check: 'M5 12l5 5 9-10', walk: 'M13 5.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM9 21l2-6-2-3 1-5 3 1 2 3 3 1M11 15l3 2 1 4M10 7l-3 2-1 3', bike: 'M6 19a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM18 19a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 15.500l4-7h5l3 7M10 8.500l3 7M14 5h2', train: 'M7 3h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 10h14M8.500 13.500h.01M15.500 13.500h.01M8 17l-2 4M16 17l2 4',
 };
 export const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
-export const ring = c => { const x = allCats[c] || allCats.other; return `<span class="ring ${x.g}" lang="ja" aria-hidden="true">${x.k}</span>`; };
+export const ring = c => { const x = allCats[c] || allCats.other; return `<span class="ring ${x.g}" aria-hidden="true">${art(x.a)}</span>`; };
 export function toast(msg, act, fn) {
-  const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${act ? `<button>${esc(act)}</button>` : ''}`; t.hidden = false;
+  const t = $('#toast'); t.innerHTML = `${cat('joy')}<span>${esc(msg)}</span>${act ? `<button>${esc(act)}</button>` : ''}`; t.hidden = false;
   // dialog nằm ở top layer nên toast phải vào trong dialog đang mở mới nhìn thấy
   ($('dialog[open]') || document.body).append(t);
   if (act) $('button', t).onclick = () => { t.hidden = true; fn(); };
@@ -21,7 +23,7 @@ export function toast(msg, act, fn) {
 }
 export function sheet(title, body, init) {
   const d = document.createElement('dialog'); d.className = 'sheet'; d.setAttribute('aria-label', title);
-  d.innerHTML = `<header><h2>${esc(title)}</h2><button class="icon-btn" data-close aria-label="Đóng">${icon('x')}</button></header><div class="sheet-body">${body}</div>`;
+  d.innerHTML = `<header><h2${/[\u3040-\u9fff]/.test(title) ? ' class="jp"' : ''}>${esc(title)}</h2><button class="icon-btn" data-close aria-label="Đóng">${icon('x')}</button></header><div class="sheet-body">${body}</div>`;
   document.body.append(d);
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
   d.addEventListener('close', () => { const t = $('#toast'); if (d.contains(t)) document.body.append(t); d.remove(); });
@@ -50,4 +52,4 @@ export function speak(t) {
   u.voice = speechSynthesis.getVoices().find(v => v.lang.startsWith('ja')) || null; speechSynthesis.speak(u);
 }
 export function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); }
-export const empty = (t, b = '') => `<div class="empty"><p>${t}</p>${b}</div>`;
+export const empty = (t, b = '') => `<div class="empty">${cat(b ? 'ok' : 'sleep')}<p>${t}</p>${b}</div>`;

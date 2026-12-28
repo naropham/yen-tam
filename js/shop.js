@@ -1,7 +1,7 @@
 import * as c from './core.js';
 import { ITEMS, TYPES, CHAINS, AREAS } from './data.js';
 import { S, today } from './store.js';
-import { $, $$, icon, toast, sheet, speak } from './ui.js';
+import { $, $$, icon, toast, sheet, speak, art, cat } from './ui.js';
 import { editTx } from './money.js';
 
 const ST = { 'Shinjuku': [35.6922, 139.7006], 'Shin-Okubo': [35.7013, 139.7002], 'Takadanobaba': [35.7126, 139.7039], 'Ikebukuro': [35.7281, 139.711], 'Otsuka': [35.7317, 139.7286], 'Sugamo': [35.7334, 139.7394], 'Oji': [35.7523, 139.7383], 'Akabane': [35.7781, 139.7207], 'Nippori': [35.7284, 139.771], 'Ueno': [35.7134, 139.7765], 'Akihabara': [35.6988, 139.7743], 'Asakusa': [35.712, 139.7984], 'Kita-Senju': [35.7495, 139.8051], 'Kinshicho': [35.6963, 139.815], 'Kameido': [35.6973, 139.8267], 'Koiwa': [35.7332, 139.8818], 'Kasai': [35.6636, 139.8727], 'Tokyo': [35.6813, 139.7667], 'Iidabashi': [35.7008, 139.744], 'Jimbocho': [35.695, 139.7583], 'Shimbashi': [35.6654, 139.7598], 'Shinagawa': [35.6281, 139.738], 'Kamata': [35.5624, 139.716], 'Meguro': [35.6325, 139.7158], 'Shibuya': [35.6581, 139.7018], 'Shimokitazawa': [35.6611, 139.6668], 'Toyosu': [35.6537, 139.7954], 'Nakano': [35.7058, 139.6655], 'Koenji': [35.7053, 139.65], 'Mitaka': [35.7027, 139.5609], 'Kichijoji': [35.7031, 139.5802], 'Tachikawa': [35.698, 139.4136], 'Hachioji': [35.6554, 139.3395], 'Machida': [35.544, 139.4451] };
@@ -12,7 +12,7 @@ const chainRe = Object.entries(CHAINS).map(([k, v]) => [k, new RegExp(v.re, 'i')
 const chainOf = n => chainRe.find(([, r]) => r.test(n || ''))?.[0];
 
 export const setQuery = v => { q = v; };
-export const view = () => `<div class="shop"><div class="shop-side"><h1>Mua ở đâu?</h1>
+export const view = () => `<div class="shop"><div class="shop-side"><h1 class="h-art">${art('bag')}Mua ở đâu?</h1>
   <form id="sf" class="search" role="search">${icon('search')}<input id="sq" type="search" placeholder="Ví dụ: nồi cơm điện" value="${c.esc(q)}" aria-label="Bạn cần mua gì" autocomplete="off" enterkeyhint="search"><button class="btn primary sm">Tìm</button></form>
   <button class="loc" id="locb">${icon('aim')}<span id="loct"></span><em>Đổi</em></button><div id="out"></div></div>
   <div class="map-wrap"><div id="map" aria-label="Bản đồ cửa hàng"></div><p id="mapmsg" class="mapmsg" hidden></p></div></div>`;
@@ -42,7 +42,7 @@ async function initMap(r) {
   layer = L.layerGroup().addTo(map); routeLayer = L.layerGroup().addTo(map); pin();
   map.on('contextmenu', e => setLoc({ n: 'điểm bạn chọn trên bản đồ', lat: e.latlng.lat, lon: e.latlng.lng }));
 }
-function pin() { if (!map) return; me?.remove(); me = L.marker([loc.lat, loc.lon], { icon: L.divIcon({ className: 'me', iconSize: [20, 20] }), title: 'Vị trí của bạn', zIndexOffset: 1000 }).addTo(map); }
+function pin() { if (!map) return; me?.remove(); me = L.marker([loc.lat, loc.lon], { icon: L.divIcon({ className: 'me', html: cat('ok').replace('0 0 210 226', '22 8 156 142'), iconSize: [44, 40] }), title: 'Vị trí của bạn', zIndexOffset: 1000 }).addTo(map); }
 
 function setLoc(l) { loc = l; try { localStorage.setItem(LK, JSON.stringify({ ...l, n: l.gps ? 'vị trí đã lưu lần trước' : l.n, gps: false })); } catch {} clearRoute(); pin(); map?.setView([l.lat, l.lon], 15); item || q ? search(q, item) : draw(); }
 function locate(quiet) {
@@ -152,7 +152,7 @@ async function go(r, mode, d) {
     const j = await (await fetch(`https://routing.openstreetmap.de/routed-${mode}/route/v1/${mode}/${loc.lon},${loc.lat};${r.lon},${r.lat}?overview=full&geometries=geojson&steps=true`, { signal: AbortSignal.timeout(12000) })).json();
     if (j.code !== 'Ok') throw 0; route = j.routes[0]; const steps = []; let last = null;
     for (const s of route.legs[0].steps) { const tx = stepText(s); if (last && (tx === 'Đi thẳng' || tx === 'Đi tiếp')) { last.m += s.distance; continue; } last = { tx, m: s.distance }; steps.push(last); }
-    if (map) { routeLayer.clearLayers(); const g = L.geoJSON(route.geometry, { style: { color: '#fff', weight: 9, opacity: .9 } }).addTo(routeLayer); L.geoJSON(route.geometry, { style: { color: '#2764c5', weight: 5 } }).addTo(routeLayer); map.fitBounds(g.getBounds(), { padding: [40, 40], animate: false }); }
-    o.innerHTML = `<div class="fact"><b>${c.fmtMin(route.duration)}</b> ${mode === 'foot' ? 'đi bộ' : 'đạp xe'}, ${c.fmtDist(route.distance)} theo đường thật</div><div class="row-btns"><button class="btn primary" data-map>${icon('map')}Xem trên bản đồ</button><a class="btn" target="_blank" rel="noopener" href="${gm(r, mode === 'foot' ? 'walking' : 'bicycling')}">${icon('out')}Dẫn đường</a></div><details><summary>${steps.length} bước chỉ đường</summary><ol class="steps">${steps.map(s => `<li>${c.esc(s.tx)}${s.m > 5 ? `<small>${c.fmtDist(s.m)}</small>` : ''}</li>`).join('')}</ol></details>`;
+    if (map) { routeLayer.clearLayers(); const g = L.geoJSON(route.geometry, { style: { color: '#fff', weight: 9, opacity: .9 } }).addTo(routeLayer); L.geoJSON(route.geometry, { style: { color: '#ee5088', weight: 5 } }).addTo(routeLayer); map.fitBounds(g.getBounds(), { padding: [40, 40], animate: false }); }
+    o.innerHTML = `<div class="fact"><b>${c.fmtMin(route.duration)}</b> ${mode === 'foot' ? 'đi bộ' : 'đạp xe'}, ${c.fmtDist(route.distance)} theo đường thật</div><div class="row-btns"><button class="btn primary" data-map>${icon('map')}Xem trên bản đồ</button><a class="btn" target="_blank" rel="noopener" href="${gm(r, mode === 'foot' ? 'walking' : 'bicycling')}">${icon('out')}Dẫn đường</a></div><details><summary>${steps.length} bước chỉ đường</summary><ol class="steps">${steps.map(s => `<li>${c.esc(s.tx)}${s.m > 5 ? `<small>${c.fmtDist(s.m)}</small>` : ''}</li>`).join('')}</ol></details><p class="muted small">Chỉ đường: FOSSGIS (OSRM), dữ liệu © OpenStreetMap. <a class="link" href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Báo sai bản đồ</a></p>`;
   } catch { o.innerHTML = `<p class="err">Chưa tìm được đường. Cần có mạng để chỉ đường. Cửa hàng nằm về phía ${c.bearing(loc.lat, loc.lon, r.lat, r.lon)}, cách ${c.fmtDist(r.dist)} đường chim bay.</p>`; }
 }

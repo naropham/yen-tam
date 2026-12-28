@@ -54,3 +54,11 @@ test('CSV an toàn và khôi phục sao lưu', () => {
   eq(r.tx.length, 1); eq(r.tx[0].amt, 120); eq(r.tx[0].cat, 'food'); assert.ok(!r.tx[0].id.includes('<'));
 });
 test('định dạng', () => { eq(c.yen(-1200), '−¥1,200'); eq(c.parseNum('1.200 ¥'), 1200); eq(c.vndShort(1500000), '1,5 triệu ₫'); eq(c.fmtDist(1240), '1,2 km'); eq(c.fmtMin(3600), '1 giờ'); assert.ok(Object.keys({...CATS,...INCATS}).length === 17); });
+test('nhắc sao lưu và thống kê dùng app', () => {
+  const tx = Array.from({ length: 10 }, (_, i) => ({ date: `2026-12-${String(i + 1).padStart(2, '0')}` }));
+  assert.equal(c.needsBackup(tx, '', '2026-12-30'), false);
+  assert.equal(c.needsBackup(tx, '', '2026-12-31'), true);
+  assert.equal(c.needsBackup(tx, '2026-12-20', '2026-12-31'), false);
+  assert.equal(c.needsBackup(tx.slice(1), '', '2027-03-01'), false);
+  assert.deepEqual(c.usage([...tx, { date: '2026-12-10' }, { date: '2026-12-11', rec: 'r' }, { date: '2027-01-01' }], '2026-12-31'), { count: 12, days: 7 });
+});

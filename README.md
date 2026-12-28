@@ -24,10 +24,12 @@ Mở link trên điện thoại:
 | Cẩm nang, câu tiếng Nhật, số khẩn cấp | Mở Google Maps để đi tàu |
 
 ## Sửa nội dung
+- `js/about.js`: hướng dẫn người mới, góp ý, riêng tư, điều khoản. Dán link Google Form vào `FORM_URL` để nhận góp ý qua mẫu.
+- `js/art.js`: Mèo Yên, phong cảnh, icon (SVG tự vẽ).
 - `js/data.js`: món đồ, chuỗi cửa hàng, quy định, cẩm nang, câu tiếng Nhật.
 - `taxRate` trong `js/core.js`: thuế suất theo ngày.
 - `npm run shops`: tải lại danh sách cửa hàng từ OpenStreetMap. `npm test`: chạy test.
-- Sau mỗi lần sửa, tăng số `yen-tam-1` ở đầu `sw.js` để máy đã cài nhận bản mới.
+- Sau mỗi lần sửa, tăng số `yen-tam-…` ở đầu `sw.js` để máy đã cài nhận bản mới.
 
 ## Nguồn
-Bản đồ và cửa hàng © OpenStreetMap contributors (ODbL). Tìm kiếm: Overpass, Photon. Chỉ đường: FOSSGIS OSRM. Tỷ giá: ExchangeRate-API, dự phòng currency-api. Leaflet (BSD-2), Be Vietnam Pro (OFL). Các dịch vụ này miễn phí cho lượng dùng nhỏ; nếu phát hành cho đông người thì cần thuê dịch vụ bản đồ riêng.
+Bản đồ và cửa hàng © OpenStreetMap contributors (ODbL). Tìm kiếm: Overpass, Photon. Chỉ đường: FOSSGIS OSRM. Tỷ giá: ExchangeRate-API, dự phòng currency-api. Leaflet (BSD-2), font Potta One và M PLUS Rounded 1c (OFL). Các dịch vụ này miễn phí cho lượng dùng nhỏ; nếu phát hành cho đông người thì cần thuê dịch vụ bản đồ riêng.

@@ -3,25 +3,25 @@
 export const CHECKED = '28/12/2026';
 
 export const CATS = {
-  food:   { k: '食', n: 'Ăn uống', g: 'need' },
-  home:   { k: '家', n: 'Tiền nhà', g: 'need' },
-  util:   { k: '光', n: 'Điện, nước, gas', g: 'need' },
-  move:   { k: '交', n: 'Đi lại', g: 'need' },
-  phone:  { k: '通', n: 'Điện thoại, mạng', g: 'need' },
-  school: { k: '学', n: 'Học phí, sách vở', g: 'need' },
-  health: { k: '医', n: 'Y tế, bảo hiểm', g: 'need' },
-  daily:  { k: '用', n: 'Đồ dùng hằng ngày', g: 'need' },
-  shop:   { k: '買', n: 'Quần áo, mua sắm', g: 'want' },
-  fun:    { k: '遊', n: 'Vui chơi, bạn bè', g: 'want' },
-  send:   { k: '送', n: 'Gửi về nhà', g: 'want' },
-  other:  { k: '他', n: 'Khác', g: 'want' },
+  food:   { k: '食', a: 'food', n: 'Ăn uống', g: 'need' },
+  home:   { k: '家', a: 'house', n: 'Tiền nhà', g: 'need' },
+  util:   { k: '光', a: 'util', n: 'Điện, nước, gas', g: 'need' },
+  move:   { k: '交', a: 'move', n: 'Đi lại', g: 'need' },
+  phone:  { k: '通', a: 'phone', n: 'Điện thoại, mạng', g: 'need' },
+  school: { k: '学', a: 'school', n: 'Học phí, sách vở', g: 'need' },
+  health: { k: '医', a: 'health', n: 'Y tế, bảo hiểm', g: 'need' },
+  daily:  { k: '用', a: 'daily', n: 'Đồ dùng hằng ngày', g: 'need' },
+  shop:   { k: '買', a: 'shop', n: 'Quần áo, mua sắm', g: 'want' },
+  fun:    { k: '遊', a: 'fun', n: 'Vui chơi, bạn bè', g: 'want' },
+  send:   { k: '送', a: 'send', n: 'Gửi về nhà', g: 'want' },
+  other:  { k: '他', a: 'other', n: 'Khác', g: 'want' },
 };
 export const INCATS = {
-  work:   { k: '給', n: 'Lương làm thêm', g: 'in' },
-  family: { k: '親', n: 'Gia đình gửi', g: 'in' },
-  grant:  { k: '奨', n: 'Học bổng', g: 'in' },
-  sell:   { k: '売', n: 'Bán đồ cũ', g: 'in' },
-  otherin:{ k: '入', n: 'Thu khác', g: 'in' },
+  work:   { k: '給', a: 'ramen', n: 'Lương làm thêm', g: 'in' },
+  family: { k: '親', a: 'family', n: 'Gia đình gửi', g: 'in' },
+  grant:  { k: '奨', a: 'grant', n: 'Học bổng', g: 'in' },
+  sell:   { k: '売', a: 'sell', n: 'Bán đồ cũ', g: 'in' },
+  otherin:{ k: '入', a: 'gift', n: 'Thu khác', g: 'in' },
 };
 export const PAYS = { cash: 'Tiền mặt', ic: 'Suica / PASMO', qr: 'PayPay / QR', card: 'Thẻ', bank: 'Chuyển khoản' };
 
